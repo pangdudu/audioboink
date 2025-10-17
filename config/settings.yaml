@@ -1,0 +1,10 @@
+model: gpt-4o-mini-tts
+default_voice: alloy
+rate_limit_per_min: 60
+max_chars: 2400
+silence_ms_between_parts: 600
+silence_ms_between_chapters: 1000
+language: en
+output_bitrate: 96k
+stage_directions: false
+dry_run_limit: null

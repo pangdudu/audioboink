@@ -1,0 +1,7 @@
+.autoenv
+*pycache*
+files/input
+files/output
+.DS_Store
+.vscode
+.venv

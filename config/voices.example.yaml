@@ -1,0 +1,59 @@
+narrator:
+  voice: alloy
+  style: "wry, cinematic, humanistic"
+  rate: 0.93
+  pitch: 1.0
+  description: >-
+    Think Dungeon Crawler Carl meets The Expanse.
+    A grounded war correspondent with a sense of humor.
+    Uses subtle pauses for comedic timing.
+    Leans into the absurdity of interspecies politics and human stubbornness.
+    Smirks when Daar roars, sighs when Julian overthinks, chuckles when aliens misinterpret Earth memes.
+  emotional_range:
+    - calm narration
+    - dry amusement
+    - somber reflection
+    - mild awe
+  silence_ms_between_sentences: 150
+  silence_ms_between_paragraphs: 500
+  emphasize_dialogue_transitions: true
+characters:
+  - name: "Skippy"
+    patterns:
+      - "Skippy"
+      - "The Rrrrt"
+    voice: verse
+    style: playful
+    description: >-
+      Hyperactive AI with a mischievous streak. Lean into sardonic wit and frenetic pacing.
+    emotional_range:
+      - snarky excitement
+      - mock outrage
+    emphasize_dialogue_transitions: true
+  - name: "Ava"
+    patterns:
+      - "Ava"
+    voice: aria
+    style: calm
+    rate: 0.98
+    description: >-
+      Thoughtful scientist who steadies the crew. Prioritise clarity and warm reassurance.
+    emotional_range:
+      - empathetic curiosity
+      - focused determination
+    silence_ms_between_sentences: 120
+  - name: "Kevin"
+    patterns:
+      - "Kevin"
+      - "Major Powell"
+    voice: coral
+    style: assertive
+    pitch: 0.95
+    description: >-
+      Career officer whose bark hides genuine concern. Mix clipped delivery with flashes of dry humor.
+    emotional_range:
+      - command presence
+      - wry exasperation
+fallback:
+  voice: alloy
+  style: neutral
