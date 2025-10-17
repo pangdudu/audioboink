@@ -8,10 +8,17 @@ import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 from openai import OpenAI
-from openai import error as openai_error
+
+try:  # openai>=1.0
+    from openai import APIError, RateLimitError
+except ImportError:  # pragma: no cover - legacy fallback
+    from openai import error as openai_error  # type: ignore
+
+    APIError = openai_error.APIError  # type: ignore[attr-defined]
+    RateLimitError = openai_error.RateLimitError  # type: ignore[attr-defined]
 
 from . import cache
 from .config import VoiceProfile
@@ -58,28 +65,96 @@ class Synthesizer:
         self.rate_limiter = RateLimiter(rate_limit)
         ensure_dir(self.work_dir)
 
+    def _log_tts_payload(
+        self,
+        *,
+        chunk_id: Optional[str],
+        voice: str,
+        instructions: Optional[str],
+        text: str,
+    ) -> None:
+        preview_limit = 800
+        preview = text if len(
+            text) <= preview_limit else f"{text[:preview_limit]}…"
+        LOGGER.debug(
+            "TTS payload chunk=%s voice=%s chars=%d instructions=%s",
+            chunk_id or "?",
+            voice,
+            len(text),
+            instructions or "<none>",
+        )
+        LOGGER.debug("TTS text preview (chunk=%s): %s",
+                     chunk_id or "?", preview)
+
     def _output_path(self, chunk: Chunk) -> Path:
         chapter_dir = self.work_dir / f"{chunk.chapter_index:03d}"
         ensure_dir(chapter_dir)
         return chapter_dir / f"{chunk.chunk_id}.mp3"
 
-    def _synthesize_remote(self, text: str, voice: str) -> bytes:
+    def _synthesize_remote(
+        self,
+        text: str,
+        voice: str,
+        instructions: str | None = None,
+        *,
+        chunk_id: Optional[str] = None,
+    ) -> bytes:
         attempts = 0
         backoff = 2.0
         while attempts < 5:
             try:
                 self.rate_limiter.acquire()
                 buffer = io.BytesIO()
-                with self.client.audio.speech.with_streaming_response.create(
-                    model=self.model,
-                    voice=voice,
-                    input=text,
-                    format="mp3",
-                ) as response:
-                    for chunk in response.iter_bytes():
-                        buffer.write(chunk)
+                request_kwargs = {
+                    "model": self.model,
+                    "voice": voice,
+                    "input": text,
+                }
+                if instructions:
+                    request_kwargs["instructions"] = instructions
+                try:
+                    self._log_tts_payload(
+                        chunk_id=chunk_id,
+                        voice=voice,
+                        instructions=request_kwargs.get("instructions"),
+                        text=request_kwargs["input"],
+                    )
+                    with self.client.audio.speech.with_streaming_response.create(
+                        **request_kwargs,
+                        response_format="mp3",
+                    ) as response:
+                        for chunk in response.iter_bytes():
+                            buffer.write(chunk)
+                except TypeError as exc:
+                    if "response_format" not in str(exc):
+                        if "instructions" in str(exc) and instructions:
+                            LOGGER.debug(
+                                "TTS client rejected instructions parameter for chunk=%s; applying text preamble fallback.",
+                                chunk_id or "?",
+                            )
+                            request_kwargs.pop("instructions", None)
+                            text = (
+                                "Voice direction (do not read aloud): "
+                                f"{instructions} \nRead verbatim: {text}"
+                            )
+                            request_kwargs["input"] = text
+                        else:
+                            raise
+                    # Older OpenAI SDKs expect `format` instead of `response_format`.
+                    self._log_tts_payload(
+                        chunk_id=chunk_id,
+                        voice=voice,
+                        instructions=request_kwargs.get("instructions"),
+                        text=request_kwargs["input"],
+                    )
+                    with self.client.audio.speech.with_streaming_response.create(
+                        **request_kwargs,
+                        format="mp3",
+                    ) as response:
+                        for chunk in response.iter_bytes():
+                            buffer.write(chunk)
                 return buffer.getvalue()
-            except (openai_error.RateLimitError, openai_error.APIError) as exc:
+            except (RateLimitError, APIError) as exc:
                 attempts += 1
                 LOGGER.warning(
                     "TTS attempt %s failed (%s). Retrying in %.1fs", attempts, exc, backoff)
@@ -99,35 +174,35 @@ class Synthesizer:
     ) -> TTSResult:
         """Render a chunk to disk, leveraging cache when possible."""
 
-        normalized = chunk.text.strip()
-        guidance_parts: List[str] = []
+        narration_text = chunk.text.strip()
+        instruction_parts: List[str] = []
         if profile.style:
-            guidance_parts.append(f"Style: {profile.style}")
+            instruction_parts.append(f"style: {profile.style}")
         if profile.description:
-            guidance_parts.append(profile.description.strip())
+            instruction_parts.append(f"desc: {profile.description.strip()}")
         if profile.emotional_range:
-            guidance_parts.append(
-                "Emotional range: " + ", ".join(profile.emotional_range))
+            instruction_parts.append(
+                "mood: " + ", ".join(profile.emotional_range))
         if profile.rate is not None:
-            guidance_parts.append(
-                f"Delivery rate multiplier: {profile.rate:.2f}")
+            instruction_parts.append(f"rate~{profile.rate:.2f}")
         if profile.pitch is not None:
-            guidance_parts.append(f"Pitch multiplier: {profile.pitch:.2f}")
+            instruction_parts.append(f"pitch~{profile.pitch:.2f}")
         if profile.silence_ms_between_sentences is not None:
-            guidance_parts.append(
-                f"Pause about {profile.silence_ms_between_sentences}ms between sentences.")
+            instruction_parts.append(
+                f"pauses.sentences={profile.silence_ms_between_sentences}ms")
         if profile.silence_ms_between_paragraphs is not None:
-            guidance_parts.append(
-                f"Pause about {profile.silence_ms_between_paragraphs}ms between paragraphs.")
+            instruction_parts.append(
+                f"pauses.paragraphs={profile.silence_ms_between_paragraphs}ms")
         if profile.emphasize_dialogue_transitions and chunk.kind is UtteranceKind.SPEECH:
-            guidance_parts.append(
-                "Lean into transitions entering or exiting dialogue, signaling subtle shifts.")
-        if guidance_parts:
-            guidance_block = " ".join(guidance_parts)
-            normalized = f"[voice-guidance] {guidance_block}\n{normalized}"
+            instruction_parts.append("emphasize dialogue transitions")
+        guidance_block = " | ".join(
+            instruction_parts) if instruction_parts else None
 
         voice = profile.voice or "alloy"
-        cache_key = sha256_text(f"{self.model}|{voice}|{normalized}")
+        cache_key = sha256_text(
+            "|".join(
+                filter(None, [self.model, voice, guidance_block, narration_text]))
+        )
         cached_path = cache.get(cache_key) if not skip_cache else None
 
         output_path = self._output_path(chunk)
@@ -138,8 +213,13 @@ class Synthesizer:
             LOGGER.debug("Loaded chunk %s from cache", chunk.chunk_id)
             return TTSResult(chunk=chunk, output_path=output_path, from_cache=True)
 
-        text_to_send = normalized
-        audio_bytes = self._synthesize_remote(text_to_send, voice)
+        text_to_send = narration_text
+        audio_bytes = self._synthesize_remote(
+            text_to_send,
+            voice,
+            guidance_block,
+            chunk_id=chunk.chunk_id,
+        )
         cache.put(cache_key, audio_bytes)
         ensure_dir(output_path.parent)
         output_path.write_bytes(audio_bytes)

@@ -1,35 +1,36 @@
 narrator:
-  voice: alloy
+  voice: nova
   style: wry, cinematic, humanistic
   rate: 0.93
   pitch: 1.0
   description:
-    Think Dungeon Crawler Carl meets The Expanse. A grounded war correspondent
-    with a sense of humor. Uses subtle pauses for comedic timing. Leans into the absurdity
-    of interspecies politics and human stubbornness. Smirks when Daar roars, sighs
-    when Julian overthinks, chuckles when aliens misinterpret Earth memes.
+    Think Dungeon Crawler Carl meets The Expanse. Snarky war correspondent energy.
+    Smirks at aliens misunderstanding pop culture. Lets awkward silences land.
+    Uses sarcastic narration to contrast horrifying or absurd moments.
   emotional_range:
-    - calm narration
     - dry amusement
-    - somber reflection
-    - mild awe
+    - grim clarity
+    - unhinged enthusiasm
+    - exasperated disbelief
   silence_ms_between_sentences: 150
   silence_ms_between_paragraphs: 500
   emphasize_dialogue_transitions: true
+
 characters:
   - name: Skippy
     patterns:
       - Skippy
       - The Rrrrt
-    voice: verse
-    style: playful
+    voice: echo
+    style: manic, sardonic
     description:
-      Hyperactive AI with a mischievous streak. Lean into sardonic wit and
-      frenetic pacing.
+      Frenetic AI with zero chill and a superiority complex. Think Twitch streamer on a sugar high.
+      Laughs at his own jokes. May or may not be doing it all for the bit.
     emotional_range:
       - snarky excitement
-      - mock outrage
+      - performative outrage
     emphasize_dialogue_transitions: true
+
   - name: Ava Ríos
     patterns:
       - Ava Ríos
@@ -38,13 +39,12 @@ characters:
     voice: aria
     style: calm
     rate: 0.98
-    description:
-      Thoughtful scientist who steadies the crew. Prioritise clarity and
-      warm reassurance.
+    description: Thoughtful scientist who keeps the chaos grounded. Sounds like she's holding a whiteboard marker.
     emotional_range:
       - empathetic curiosity
       - focused determination
     silence_ms_between_sentences: 120
+
   - name: Kevin Jenkins
     patterns:
       - Kevin Jenkins
@@ -54,26 +54,24 @@ characters:
     voice: coral
     style: assertive
     pitch: 0.95
-    description:
-      Career operator whose bark hides genuine concern. Mix clipped delivery
-      with flashes of dry humor.
+    description: Veteran operator who’s seen it all. Dry humor delivered with military efficiency.
     emotional_range:
       - command presence
       - wry exasperation
+
   - name: Julian Etsicitty
     patterns:
       - Julian Etsicitty
       - Julian
       - Etsicitty
-    voice: coral
+    voice: forge
     style: grounded, thoughtful
-    description:
-      Pragmatic survivor with an engineer’s mind and a big heart. Steady
-      cadence, reflective pauses.
+    description: Kind-hearted survivalist. Talks like he’s always mid-problem-solving.
     emotional_range:
       - quiet determination
       - tender warmth
       - grim resolve
+
   - name: Allison Buehler
     patterns:
       - Allison Buehler
@@ -81,10 +79,11 @@ characters:
       - Buehler
     voice: aria
     style: warm, confident
-    description: Fearless and empathetic. Clear articulation with a smile you can hear.
+    description: Empathetic with a raised eyebrow. Delivers sarcasm with a smile.
     emotional_range:
       - supportive humor
       - focused intensity
+
   - name: Xiù Chang
     patterns:
       - Xiù Chang
@@ -94,12 +93,11 @@ characters:
       - Chang
     voice: verse
     style: calm, gentle
-    description:
-      Center of gravity for the trio. Soft but resolute; lets silence do
-      work.
+    description: Heart of the crew. Soft-spoken but steel underneath.
     emotional_range:
       - soothing empathy
       - quiet steel
+
   - name: Adam Arés (Warhorse)
     patterns:
       - Adam Arés
@@ -113,10 +111,11 @@ characters:
     voice: coral
     style: assertive, heroic
     pitch: 0.96
-    description: Special operator with heart. Command clarity; soften on personal moments.
+    description: Sounds like a motivational poster, but with more punching. Surprisingly soft when off-duty.
     emotional_range:
       - command presence
       - protective warmth
+
   - name: Christian Firth (Baseball)
     patterns:
       - Christian Firth
@@ -124,10 +123,11 @@ characters:
       - Baseball
     voice: coral
     style: dry, sardonic
-    description: Elite operator with a razor wit. Understated menace when needed.
+    description: Knife-sharp wit, low-energy chaos. The guy who’d fight a xeno mid-sandwich.
     emotional_range:
       - sardonic humor
       - cold focus
+
   - name: Andrew Powell
     patterns:
       - Andrew Powell
@@ -137,76 +137,84 @@ characters:
     voice: coral
     style: gruff, authoritative
     pitch: 0.95
-    description: Career NCO-to-officer. Clipped delivery, gravel under control.
+    description: Voice like a sledgehammer wrapped in protocol.
     emotional_range:
       - controlled anger
       - dry exasperation
+
   - name: Murray (Righteous)
     patterns:
       - Murray
       - Righteous
     voice: coral
     style: dry humor
-    description: Veteran’s gallows humor. Relaxed tone until it’s go-time.
+    description: Gallows humor, battlefield dad energy. Quiet until it matters.
     emotional_range:
       - deadpan
       - fierce intensity
+
   - name: Walsh (Snapfire)
     patterns:
       - Walsh
       - Snapfire
     voice: coral
     style: laconic
-    description: Saying more with less. Short, clipped responses.
+    description: One-liner specialist. Blinks louder than he talks.
     emotional_range:
       - dry understatement
       - battle calm
+
   - name: Kirk (Moose)
     patterns:
       - Kirk
       - Moose
     voice: alloy
     style: steady
-    description: Reliable team voice. Neutral baseline, ramps under pressure.
+    description: Tank energy, emotionally and physically. Doesn't overthink.
     emotional_range:
       - professional calm
       - urgent clarity
+
   - name: Sir Patrick
     patterns:
       - Sir Patrick
-    voice: alloy
+    voice: nova
     style: posh, measured
-    description: Executive calm, understated power. Smooth delivery, polite but firm.
+    description: CEO with patience and a long memory. Tea-cup diplomacy.
     emotional_range:
       - polite resolve
       - cool authority
+
   - name: Sir Jeremy
     patterns:
       - Sir Jeremy
     voice: verse
     style: urbane, diplomatic
-    description: Corporate poise with a velvet glove. Persuasive cadence.
+    description: Uses twenty words when one would suffice, and means all of them.
     emotional_range:
       - reassuring polish
       - subtle pressure
+
   - name: Legsy
     patterns:
       - Legsy
     voice: alloy
     style: cheeky, quick
-    description: Frontline tech with banter for days. Punchy rhythm, friendly swagger.
+    description: Fast-talking tech with ADHD energy. Probably has five side projects.
     emotional_range:
       - mischievous glee
       - stressed competence
+
   - name: Bozo
     patterns:
       - Bozo
     voice: alloy
     style: dry, practical
-    description: Hands-on fixer. Understated, gets to the point.
+    description: Talks like he’s too tired to care — but does.
     emotional_range:
       - low-key humor
       - flat urgency
+
   - name: Daniel Hoeff
     patterns:
       - Daniel Hoeff
@@ -214,123 +222,133 @@ characters:
       - Captain Hoeff
     voice: coral
     style: naval calm
-    description: Seasoned Navy captain. Steady authority, minimal theatrics.
+    description: Steady as a ship’s keel. Does not yell; does not need to.
     emotional_range:
       - composed command
       - quiet concern
+
   - name: Daar (Great Father)
     patterns:
       - Great Father Daar
       - Great Father
       - Daar
-    voice: alloy
+    voice: forge
     style: deep, regal, slightly growled
     rate: 0.95
-    description:
-      Massive presence, benevolent strength. Speak from the chest, steady
-      and ceremonial.
+    pitch: 0.9
+    description: Planet-sized charisma. Chuckles like thunder, leads like a lion-priest.
     emotional_range:
       - reverent gravitas
       - warm camaraderie
+
   - name: Regaari (Whitecrest)
     patterns:
       - Regaari
       - Regaari of Whitecrest
     voice: verse
     style: measured, precise
-    description: Intelligence professional. Careful diction with analytical cadence.
+    description: Operates like every sentence is mission-critical.
     emotional_range:
       - professional calm
       - quiet amusement
+
   - name: Thurrsto (Whitecrest)
     patterns:
       - Thurrsto
       - Champion Thurrsto
     voice: verse
     style: formal
-    description: Whitecrest discipline. Polite, efficient, punctual diction.
+    description: Thinks in flowcharts. Probably audits meeting minutes for fun.
     emotional_range:
       - formal restraint
       - quiet pride
+
   - name: Genshi (Whitecrest)
     patterns:
       - Genshi
       - Champion Genshi
     voice: verse
     style: precise, cool
-    description: Calculated, strategic. Minimal flourish, maximum clarity.
+    description: Tactical calculator. Never louder than necessary.
     emotional_range:
       - controlled confidence
       - icy resolve
+
   - name: Gyotin
     patterns:
       - Gyotin
-    voice: verse
+    voice: nova
     style: calm, priestly
-    description: Spiritual anchor of Gao. Gentle authority; contemplative pace.
+    description: Sounds like incense and meditation. Gentle, not meek.
     emotional_range:
       - serene warmth
       - solemnity
+
   - name: Myun (Gaoian)
     patterns:
       - Myun
     voice: aria
     style: bright, energetic
-    description: Youthful Gaoian optimism. Quick tempo; friendly affect.
+    description: Youthful enthusiasm with a tail wag you can hear.
     emotional_range:
       - bubbly excitement
       - sincere concern
+
   - name: Yan (Ten'Gewek)
     patterns:
       - Chief Yan
       - Yan
     voice: alloy
     style: booming, rustic
-    description: Tribal chief energy. Big-hearted, exuberant; laugh often, roar rarely.
+    description: Jungle king with a heart and a gut laugh. Yells with joy.
     emotional_range:
       - joyful bravado
       - protective fury
+
   - name: Vemik (Ten'Gewek)
     patterns:
       - Vemik
     voice: alloy
     style: young, eager
-    description:
-      Curious and kinetic. Quick bursts of enthusiasm; earnest even when
-      wrong.
+    description: Chaos incarnate with a club and questions. Talks first, thinks later.
     emotional_range:
       - excited curiosity
       - sheepish apology
+
   - name: The Entity
     patterns:
       - The Entity
       - Entity
-    voice: verse
-    style: whispered, otherworldly
-    description: Many voices barely in sync. Airy resonance; elongated vowels.
+    voice: echo
+    style: layered, otherworldly
+    description: Voices in sync, then not. Haunting harmony. The void is amused.
     emotional_range:
       - distant curiosity
       - cold inevitability
+
   - name: The Hierarchy
     patterns:
       - The Hierarchy
       - Hierarchy
-    voice: alloy
-    style: clinical, layered
-    description: Synthetic clarity. Remove warmth; speak with chilling certainty.
+    voice: echo
+    style: clinical, cold
+    rate: 0.94
+    description: Speaks like a spreadsheet. Hints at horror beneath logic.
     emotional_range:
       - detached analysis
       - predatory calm
+
   - name: Hunters
     patterns:
       - Hunter
       - Hunters
     voice: coral
     style: harsh, sibilant
-    description: Predatory cadence. Short sentences, edged consonants.
+    description: Sounds like knives whispering. Always hungry.
     emotional_range:
       - hunger
       - feral thrill
+
 fallback:
-  voice: alloy
+  voice: nova
   style: neutral

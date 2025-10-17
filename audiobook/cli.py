@@ -23,6 +23,7 @@ from .cover import save_cover
 from .tts import Synthesizer
 from .utils import ensure_dir
 
+LOGGER = logging.getLogger("audiobook.cli")
 console = Console()
 app = typer.Typer(name="audiobook",
                   help="Convert EPUB files into multi-voice audiobooks.")
@@ -149,6 +150,9 @@ def from_epub(
     synth = Synthesizer(settings.model, work_dir, settings.rate_limit_per_min)
 
     results = []
+    total_chars_emitted = 0
+    dry_run_limit = settings.dry_run_limit
+    dry_run_reached = False
 
     with Progress() as progress:
         task = progress.add_task("Synthesizing", total=len(chapters))
@@ -156,7 +160,28 @@ def from_epub(
             utterances = detect_utterances(chapter, voices, settings.language)
             chapter_chunks = chunk_utterances(
                 utterances, settings.max_chars, stage_directions=settings.stage_directions)
+            LOGGER.info(
+                "Preparing chapter %03d: '%s' word_count=%d chunks=%d",
+                chapter.index,
+                chapter.title,
+                chapter.word_count,
+                len(chapter_chunks),
+            )
+            preview = chapter.text.strip()
+            if preview:
+                max_preview = 400
+                display = preview[:max_preview]
+                if len(preview) > max_preview:
+                    display += "…"
+                LOGGER.debug(
+                    "Chapter %03d preview: %s",
+                    chapter.index,
+                    display,
+                )
             for chunk in chapter_chunks:
+                if dry_run_limit is not None and total_chars_emitted >= dry_run_limit:
+                    dry_run_reached = True
+                    break
                 profile = voices.resolve(chunk.speaker)
                 if not profile.voice:
                     profile.voice = settings.default_voice
@@ -167,7 +192,15 @@ def from_epub(
                     force=force,
                 )
                 results.append(result)
+                total_chars_emitted += len(chunk.text)
+            if dry_run_reached:
+                break
             progress.advance(task)
+        if dry_run_reached:
+            LOGGER.info(
+                "Dry run limit %d characters reached; stopping synthesis early.",
+                dry_run_limit,
+            )
 
     mp3_path, chapter_timings = assemble_book(
         chapters=chapters,

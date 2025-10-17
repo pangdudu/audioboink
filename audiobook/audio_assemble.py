@@ -13,6 +13,13 @@ from .tts import TTSResult
 from .utils import ensure_dir
 
 
+def _safe_filename(text: str) -> str:
+    slug = "".join(char if char.isalnum() or char in {"-", "_"}
+                   else "-" for char in text.strip().replace(" ", "-"))
+    slug = slug.strip("-") or "chapter"
+    return slug[:80]
+
+
 def assemble_book(
     chapters: Iterable[Chapter],
     chunk_results: Iterable[TTSResult],
@@ -32,6 +39,8 @@ def assemble_book(
         segment = AudioSegment.from_file(result.output_path, format="mp3")
         by_chapter[result.chunk.chapter_index].append(segment)
 
+    ensure_dir(output_dir / "chapters")
+
     combined = AudioSegment.silent(duration=0)
     chapter_timings: Dict[int, Tuple[int, int]] = {}
     running_ms = 0
@@ -48,6 +57,12 @@ def assemble_book(
                 chapter_audio += silence_part
             chapter_audio += segment
         chapter_timings[chapter.index] = (running_ms, len(chapter_audio))
+        chapter_dir = output_dir / "chapters"
+        ensure_dir(chapter_dir)
+        chapter_filename = _safe_filename(
+            f"{chapter.index:03d}-{chapter.title}")
+        chapter_path = chapter_dir / f"{chapter_filename}.mp3"
+        chapter_audio.export(str(chapter_path), format="mp3", bitrate=bitrate)
         combined += chapter_audio
         running_ms += len(chapter_audio)
         if idx < len(ordered_chapters) - 1:
