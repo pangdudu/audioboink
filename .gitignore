@@ -5,3 +5,4 @@ files/output
 .DS_Store
 .vscode
 .venv
+.cache
